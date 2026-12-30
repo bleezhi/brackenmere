@@ -5,43 +5,79 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: n64-build-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   build-rom:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare libdragon toolchain and preview SDK
-        shell: bash
+
+      - name: Install libdragon build dependencies
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/n64_inst"
-          docker run --rm -v "$RUNNER_TEMP/n64_inst:/out" ghcr.io/dragonminded/libdragon:latest bash -lc 'cp -a /n64_toolchain/. /out/'
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential bison flex git wget curl ca-certificates \
+            texinfo libgmp-dev libmpc-dev libmpfr-dev zlib1g-dev \
+            libzstd-dev python3 file
+
+      - name: Restore cached N64 toolchain
+        id: toolchain-cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/n64_inst
+          key: libdragon-toolchain-${{ runner.os }}-preview-v1
+
+      - name: Build N64 toolchain (cache miss only)
+        if: steps.toolchain-cache.outputs.cache-hit != 'true'
+        run: |
+          set -euxo pipefail
           git clone --depth 1 --branch preview https://github.com/DragonMinded/libdragon.git "$RUNNER_TEMP/libdragon"
-          docker run --rm -v "$RUNNER_TEMP/n64_inst:/n64_inst" -v "$RUNNER_TEMP/libdragon:/libdragon" -w /libdragon ghcr.io/dragonminded/libdragon:latest bash -lc 'N64_INST=/n64_inst ./build.sh'
+          mkdir -p "$RUNNER_TEMP/n64_inst"
+          cd "$RUNNER_TEMP/libdragon"
+          N64_INST="$RUNNER_TEMP/n64_inst" ./tools/build-toolchain.sh
+
+      - name: Build and install libdragon preview SDK
+        run: |
+          set -euxo pipefail
+          if [ ! -d "$RUNNER_TEMP/libdragon" ]; then
+            git clone --depth 1 --branch preview https://github.com/DragonMinded/libdragon.git "$RUNNER_TEMP/libdragon"
+          fi
+          cd "$RUNNER_TEMP/libdragon"
+          export N64_INST="$RUNNER_TEMP/n64_inst"
+          export PATH="$N64_INST/bin:$PATH"
+          ./build.sh --no-examples
+
       - name: Build ROM
         run: |
           set -euxo pipefail
           export N64_INST="$RUNNER_TEMP/n64_inst"
+          export PATH="$N64_INST/bin:$PATH"
           make clean
           make
+
       - name: Verify ROM
         run: |
           set -euxo pipefail
           test -s build/brackenmere.z64
           file build/brackenmere.z64
           sha256sum build/brackenmere.z64
+
       - uses: actions/upload-artifact@v4
         with:
           name: brackenmere-n64-${{ github.sha }}
           path: build/brackenmere.z64
           if-no-files-found: error
           retention-days: 30
+
       - name: Publish tagged ROM release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
