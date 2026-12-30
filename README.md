@@ -4,21 +4,37 @@ An original third-person 3D adventure for Nintendo 64, designed around real hard
 
 ## Build and ROM downloads
 
-The GitHub Actions workflow builds a .z64 ROM on every push and pull request. Download it from the workflow run's Artifacts section. Pushing a version tag such as v0.1.0 also creates a GitHub Release containing the ROM.
+GitHub Actions builds a `.z64` ROM on every push and pull request. Download it from the workflow run's **Artifacts** section. Pushing a version tag such as `v0.1.0` also creates a GitHub Release containing the ROM.
 
-For local builds, install the libdragon preview toolchain and SDK, set N64_INST, then run make. Output: build/brackenmere.z64.
+For local builds, install the libdragon preview toolchain and SDK, set `N64_INST`, then run `make`. The Makefile emits `brackenmere.z64` in the repository root.
 
-## Current prototype
+## Playable adventure prototype
 
-- 320x240, 16-bit framebuffer
-- libdragon preview OpenGL path
-- Depth-tested triangle meshes
-- Low-poly evergreen trees, tapered cottages, beacon tower and player model
-- Shared mesh data for repeated props; no block-prop placeholders
-- Third-person follow camera
-- Analog-stick movement
-- C buttons orbit and zoom
-- Distance fog and back-face culling
+The project now has the first complete gameplay loop rather than just a walk-around scene:
+
+- Title screen, exploration, dialogue, pause, and ending states
+- Five collectible ember-lanterns placed around the village/forest
+- Quest progression: meet the elder, find the five lights, return to the beacon
+- Elder NPC with context-sensitive dialogue
+- Mist-wraith enemies that pursue Tavi and deal damage
+- Three-heart health system, brief damage immunity, and respawn
+- Basic world collision for cottages, trees, and the world boundary
+- On-screen quest counter, health, prompts, and status messages
+- Third-person camera, analog movement, camera orbit and zoom
+- Low-poly mesh scenery, flat vertex colors, depth testing, and distance fog
+
+This is the foundation of the adventure, not the finished seven-chapter game. The current playable space is a compact village/forest test area; chapter-specific maps, puzzles, inventory, save data, animation, audio, and expanded NPC/story content remain future work.
+
+## Controls
+
+| Input | Action |
+|---|---|
+| Control Stick | Move relative to camera |
+| A | Talk, collect a lantern, activate the beacon, advance dialogue |
+| B | Close dialogue / unpause |
+| Start | Begin, pause, or resume |
+| C-left / C-right | Orbit camera |
+| C-up / C-down | Zoom camera |
 
 ## Hardware-first rules
 
@@ -31,16 +47,8 @@ For local builds, install the libdragon preview toolchain and SDK, set N64_INST,
 - Avoid expensive per-pixel effects and unnecessary translucent layers.
 - Profile on real hardware and accurate emulators; PC emulator speed is not a hardware performance guarantee.
 
-## Controls
-
-| Input | Action |
-|---|---|
-| Control Stick | Move relative to camera |
-| C-left / C-right | Orbit camera |
-| C-up / C-down | Zoom camera |
-
 ## Story
 
 Tavi, a young courier, returns to Brackenmere on the night its ancient beacon goes dark. Five ember-lanterns have vanished, and a strange mist is spreading from the surrounding woods.
 
-Chapters: The Last Light, Mossbell Woods, The Sunken Mill, Candlefen, The Hollow Root, The Beacon Above, A Warmer Morning.
+Planned chapters: The Last Light, Mossbell Woods, The Sunken Mill, Candlefen, The Hollow Root, The Beacon Above, A Warmer Morning.
