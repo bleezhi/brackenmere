@@ -271,7 +271,7 @@ static void interact(void) {
         if (!lantern_found[i] &&
             distance_xz(player.x,player.z,lantern_spots[i].x,lantern_spots[i].z)<1.7f) {
             lantern_found[i]=true; lantern_count++;
-            status_message="An ember-lantern is warm in your hands.";
+            status_message=lantern_names[i];
             message_timer=180;
             return;
         }
@@ -396,35 +396,35 @@ static void render_frame(void) {
 
     /* RDP text is drawn after the 3D pass for a crisp, readable HUD. */
     if (game_mode==MODE_TITLE) {
-        rdpq_text_printf(NULL,FONT_BUILTIN,76,72,"THE LANTERNS OF");
-        rdpq_text_printf(NULL,FONT_BUILTIN,88,88,"BRACKENMERE");
-        rdpq_text_printf(NULL,FONT_BUILTIN,65,132,"A - BEGIN   START - BEGIN");
+        rdpq_text_printf(NULL,0,76,72,"THE LANTERNS OF");
+        rdpq_text_printf(NULL,0,88,88,"BRACKENMERE");
+        rdpq_text_printf(NULL,0,65,132,"A - BEGIN   START - BEGIN");
     } else if (game_mode==MODE_PAUSE) {
-        rdpq_text_printf(NULL,FONT_BUILTIN,130,100,"PAUSED");
-        rdpq_text_printf(NULL,FONT_BUILTIN,70,122,"START OR B - RETURN");
+        rdpq_text_printf(NULL,0,130,100,"PAUSED");
+        rdpq_text_printf(NULL,0,70,122,"START OR B - RETURN");
     } else if (game_mode==MODE_DIALOGUE) {
-        rdpq_text_printf(NULL,FONT_BUILTIN,8,174,"ELDER: The beacon has gone cold.");
+        rdpq_text_printf(NULL,0,8,174,"ELDER: The beacon has gone cold.");
         if (dialogue_page==1)
-            rdpq_text_printf(NULL,FONT_BUILTIN,8,188,"Find the five ember-lanterns. A - CONTINUE");
+            rdpq_text_printf(NULL,0,8,188,"Find the five ember-lanterns. A - CONTINUE");
         else if (dialogue_page==2)
-            rdpq_text_printf(NULL,FONT_BUILTIN,8,188,"You found them all! Light the beacon. A - CLOSE");
+            rdpq_text_printf(NULL,0,8,188,"You found them all! Light the beacon. A - CLOSE");
         else
-            rdpq_text_printf(NULL,FONT_BUILTIN,8,188,"The five lights are scattered across Brackenmere. A - CLOSE");
+            rdpq_text_printf(NULL,0,8,188,"The five lights are scattered across Brackenmere. A - CLOSE");
     } else if (game_mode==MODE_ENDING) {
-        rdpq_text_printf(NULL,FONT_BUILTIN,62,82,"THE BEACON BURNS AGAIN");
-        rdpq_text_printf(NULL,FONT_BUILTIN,48,104,"The mist retreats from Brackenmere.");
-        rdpq_text_printf(NULL,FONT_BUILTIN,66,142,"A - PLAY AGAIN  START - TITLE");
+        rdpq_text_printf(NULL,0,62,82,"THE BEACON BURNS AGAIN");
+        rdpq_text_printf(NULL,0,48,104,"The mist retreats from Brackenmere.");
+        rdpq_text_printf(NULL,0,66,142,"A - PLAY AGAIN  START - TITLE");
     } else {
-        rdpq_text_printf(NULL,FONT_BUILTIN,6,6,"EMBER-LANTERNS: %d / 5",lantern_count);
-        rdpq_text_printf(NULL,FONT_BUILTIN,6,18,"HEARTS: %d   START: PAUSE",health);
+        rdpq_text_printf(NULL,0,6,6,"EMBER-LANTERNS: %d / 5",lantern_count);
+        rdpq_text_printf(NULL,0,6,18,"HEARTS: %d   START: PAUSE",health);
         if (message_timer)
-            rdpq_text_printf(NULL,FONT_BUILTIN,6,211,"%s",status_message);
+            rdpq_text_printf(NULL,0,6,211,"%s",status_message);
         else if (!met_elder)
-            rdpq_text_printf(NULL,FONT_BUILTIN,6,211,"A - SPEAK TO THE ELDER");
+            rdpq_text_printf(NULL,0,6,211,"A - SPEAK TO THE ELDER");
         else if (lantern_count<5)
-            rdpq_text_printf(NULL,FONT_BUILTIN,6,211,"A - COLLECT LANTERN / TALK");
+            rdpq_text_printf(NULL,0,6,211,"A - COLLECT LANTERN / TALK");
         else
-            rdpq_text_printf(NULL,FONT_BUILTIN,6,211,"RETURN TO THE BEACON - A");
+            rdpq_text_printf(NULL,0,6,211,"RETURN TO THE BEACON - A");
     }
     rdpq_detach_show();
 }
