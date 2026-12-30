@@ -38,7 +38,8 @@ static const uint16_t tree_i[] = {
  13,14,18,14,19,18,14,15,19,15,20,19,15,16,20,16,21,20,16,13,21,13,18,21,
  18,19,22,19,20,22,20,21,22,21,18,22
 };
-static const Mesh TREE = {tree_v,tree_i,sizeof(tree_i)/sizeof(tree_i[0])};
+static const Mesh TREE_TRUNK = {tree_v,tree_i,12};
+static const Mesh TREE_CROWN = {tree_v,tree_i+12,(sizeof(tree_i)/sizeof(tree_i[0]))-12};
 
 /* Tapered cottage walls with a pitched roof silhouette. */
 static const Vertex house_v[] = {
@@ -90,8 +91,8 @@ static void mesh_draw(const Mesh *m) {
 
 static void tree_draw(float x,float z,float s) {
     glPushMatrix(); glTranslatef(x,0,z); glScalef(s,s,s);
-    glColor3f(.28f,.17f,.11f); mesh_draw(&TREE);
-    glColor3f(.12f,.29f,.20f); mesh_draw(&TREE);
+    glColor3f(.28f,.17f,.11f); mesh_draw(&TREE_TRUNK);
+    glColor3f(.12f,.29f,.20f); mesh_draw(&TREE_CROWN);
     glPopMatrix();
 }
 
