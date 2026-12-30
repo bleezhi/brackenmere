@@ -1,0 +1,50 @@
+name: Build Brackenmere N64 ROM
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: n64-build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build-rom:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare libdragon toolchain and preview SDK
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$RUNNER_TEMP/n64_inst"
+          docker run --rm -v "$RUNNER_TEMP/n64_inst:/out" ghcr.io/dragonminded/libdragon:latest bash -lc 'cp -a /n64_toolchain/. /out/'
+          git clone --depth 1 --branch preview https://github.com/DragonMinded/libdragon.git "$RUNNER_TEMP/libdragon"
+          docker run --rm -v "$RUNNER_TEMP/n64_inst:/n64_inst" -v "$RUNNER_TEMP/libdragon:/libdragon" -w /libdragon ghcr.io/dragonminded/libdragon:latest bash -lc 'N64_INST=/n64_inst ./build.sh'
+      - name: Build ROM
+        run: |
+          set -euxo pipefail
+          export N64_INST="$RUNNER_TEMP/n64_inst"
+          make clean
+          make
+      - name: Verify ROM
+        run: |
+          set -euxo pipefail
+          test -s build/brackenmere.z64
+          file build/brackenmere.z64
+          sha256sum build/brackenmere.z64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brackenmere-n64-${{ github.sha }}
+          path: build/brackenmere.z64
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish tagged ROM release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/brackenmere.z64
+          generate_release_notes: true
