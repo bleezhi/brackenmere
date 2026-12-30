@@ -67,14 +67,14 @@ jobs:
       - name: Verify ROM
         run: |
           set -euxo pipefail
-          test -s build/brackenmere.z64
-          file build/brackenmere.z64
-          sha256sum build/brackenmere.z64
+          test -s brackenmere.z64
+          file brackenmere.z64
+          sha256sum brackenmere.z64
 
       - uses: actions/upload-artifact@v4
         with:
           name: brackenmere-n64-${{ github.sha }}
-          path: build/brackenmere.z64
+          path: brackenmere.z64
           if-no-files-found: error
           retention-days: 30
 
@@ -82,5 +82,5 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/brackenmere.z64
+          files: brackenmere.z64
           generate_release_notes: true
